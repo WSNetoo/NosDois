@@ -51,7 +51,7 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 .q{border-left:3px solid currentColor;background:#0002;border-radius:8px;padding:.3rem .5rem;margin-bottom:.3rem;font-size:.85rem;max-height:3.6rem;overflow:hidden;cursor:pointer}.q b{display:block;font-size:.75rem}
 #resp{display:flex;gap:.6rem;align-items:center;margin:.4rem .6rem 0}#resp .q{flex:1;margin:0;border-color:var(--a);background:var(--s)}
 .l.brilha .b{outline:2px solid var(--t)}
-.l .b.eu{background:color-mix(in srgb,var(--a) 32%,var(--bg));color:var(--t)}.tk{margin-left:.35rem;}.tk.lido{color:#34c3ff;font-weight:700}#dig{padding:0 1rem}
+.l .b.eu{background:color-mix(in srgb,var(--a) 32%,var(--bg));color:var(--t)}.tk{margin-left:.35rem;}.tk.lido{color:#34c3ff;font-weight:700}#dig .b{color:var(--m);font-style:italic;flex-shrink:0}#dig{flex-shrink:0}#dig i{display:inline-block;animation:ponto 1.2s infinite}#dig i:nth-child(2){animation-delay:.2s}#dig i:nth-child(3){animation-delay:.4s}@keyframes ponto{0%,60%,100%{opacity:.2;transform:none}30%{opacity:1;transform:translateY(-4px)}}
 .tk svg.i{width:1.1rem;height:1.1rem;vertical-align:middle}.tk{display:inline-block;margin-left:.3rem}.ponto{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#3ddc84;margin-right:.35rem}.ponto.fora{background:#ffb020}#pSt svg.i{width:1rem;height:1rem;vertical-align:-.2rem;margin:0 .15rem 0 0}.km svg.i{width:.95rem;height:.95rem;vertical-align:-.15rem;margin-right:.25rem;color:var(--a)}
 </style></head><body>
 <div id="inst"><img src="icon-192.png" alt=""><h1>Nós Dois</h1><p>O cantinho de vocês no celular.</p>
@@ -62,7 +62,7 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 <main>
 <section id="mapa"><div id="map"></div><button id="bEu" data-i="alvo" aria-label="Ir para minha posição"></button><div class="row" style="padding:.6rem"><button id="bVer" data-i="coracao" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" data-i="pino" style="flex:1">Salvar lugar</button></div></section>
 <section id="lugares" hidden></section>
-<section id="chat" hidden><div id="msgs"></div><small id="dig" hidden>digitando…</small><div id="resp" hidden><div></div><button type="button" id="bSemResp" aria-label="Cancelar resposta" data-i="x"></button></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
+<section id="chat" hidden><div id="msgs"></div><div id="resp" hidden><div></div><button type="button" id="bSemResp" aria-label="Cancelar resposta" data-i="x"></button></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
 <section id="notas" hidden><textarea id="iNota" rows="3" placeholder="Escreva um bilhete pro seu amor"></textarea><button class="p" id="bNota">Deixar bilhete</button><div id="lNotas" style="display:contents"></div></section>
 <section id="ajustes" hidden>
 <h2>Casal</h2><div class="g">
@@ -75,7 +75,7 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 <div data-i="letra"><div class="t">Tamanho da letra</div><button class="m" id="menos">A−</button><button class="m" id="mais">A+</button></div>
 <label data-i="imagem">Escolher papel de parede<input type="file" accept="image/*" id="iPapel" class="arq"></label>
 <button id="bSemPapel" data-i="lixo">Remover papel de parede</button></div>
-<h2>Privacidade e avisos</h2><div class="g"><button id="bLoc" data-i="pino"><span id="tLoc"></span></button><button id="bNotif" data-i="sino">Ativar notificações</button></div>
+<h2>Privacidade e avisos</h2><div class="g"><button id="bLoc" data-i="pino"><span id="tLoc"></span></button><button id="bNotif" data-i="sino">Ativar notificações</button><button id="bTeste" data-i="sino">Testar notificação</button></div>
 </section></main>
 <nav></nav>
 <script src="config.js"></script>
@@ -157,11 +157,14 @@ function arrasta(l,i){let x,y,dx=0;const solta=ok=>{l.style.transform='';if(ok&&
  l.onpointerup=()=>solta(true);l.onpointercancel=l.onpointerleave=()=>solta(false);l.ondblclick=()=>responder(i)}
 let digAte=0,digEnvio=0;
 const recibos=()=>envia({t:'ack',v:lista('msg').filter(i=>i.de!==D.id).map(i=>[i.id,!!i.visto])});
-function digitando(ms){digAte=Date.now()+ms;$('dig').hidden=!ms;desenha();clearTimeout(digitando.z);if(ms)digitando.z=setTimeout(()=>digitando(0),ms)}
+function bolha(){const m=$('msgs'),velha=$('dig');if(Date.now()>=digAte){velha?.remove();return}if(velha)return;
+ const perto_=m.scrollHeight-m.scrollTop-m.clientHeight<80,l=el('div','','l'),a=el('img','','av2'),b=el('div','digitando ','b');l.id='dig';a.src=foto(D.outro.foto);a.alt='';
+ for(let k=0;k<3;k++)b.append(el('i','.'));l.append(a,b);m.append(l);if(perto_)m.scrollTop=m.scrollHeight}
+function digitando(ms){digAte=Date.now()+ms;bolha();desenha();clearTimeout(digitando.z);if(ms)digitando.z=setTimeout(()=>digitando(0),ms)}
 function sinal(i){const t=el('span','','tk'+(i.lido?' lido':''));icone(t,i.lido||i.entregue?'dois':navigator.onLine?'um':'relogio');t.title=i.lido?'Visto':i.entregue?'Entregue':navigator.onLine?'Enviada':'Sem internet';return t}
 function chat(){ler();const m=$('msgs');m.style.backgroundImage=D.papel?`url(${D.papel})`:'';
  m.replaceChildren(...lista('msg').map(i=>{const meu=i.de===D.id,l=el('div','','l'+(meu?' eu':'')),a=el('img','','av2'),b=el('div','','b'+(meu?' eu':''));l.id='m_'+i.id;a.src=foto(meu?D.foto:D.outro.foto);a.alt='';a.draggable=false;
-  if(i.resp)b.append(citacao(i.resp));const h=el('small',hora(i.q));if(meu)h.append(sinal(i));b.append(el('span',i.txt),h);l.append(a,b);arrasta(l,i);return l}));m.scrollTop=m.scrollHeight}
+  if(i.resp)b.append(citacao(i.resp));const h=el('small',hora(i.q));if(meu)h.append(sinal(i));b.append(el('span',i.txt),h);l.append(a,b);arrasta(l,i);return l}));bolha();m.scrollTop=m.scrollHeight}
 // conexão direta entre os dois celulares
 const envia=o=>{if(conn&&conn.open)conn.send(o)};
 const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,vel,ativo:!document.hidden,sub:D.sub||null}});
@@ -201,6 +204,17 @@ function empurra(i){if(typeof WORKER=='undefined'||!WORKER||!D.outro.sub||i.tipo
  fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({sub:D.outro.sub,dados:{item,nome:D.nome,cortado:i.txt.length>700}})}).catch(()=>{})}
 async function guardaFoto(){if(D.outro.foto)(await caches.open('nos-foto')).put('foto-amor',new Response(D.outro.foto))}
 async function caixa(){const c=await caches.open('nos-caixa');let m=false;for(const k of await c.keys()){const i=await(await c.match(k)).json();if(!D.itens[i.id]){D.itens[i.id]=i;m=true}await c.delete(k)}if(m){save();chat();ler();desenha()}}
+async function testa(){
+ if(typeof WORKER=='undefined'||!WORKER)return 'Erro 1: o config.js não foi carregado ou está sem o link.';
+ if(!window.PushManager||!window.Notification)return 'Erro 2: este navegador não aceita push. No iPhone, abra pelo app instalado.';
+ if(await Notification.requestPermission()!='granted')return 'Erro 3: notificações bloqueadas. Libere nas configurações do celular.';
+ if(!await inscreve())return 'Erro 4: o celular não conseguiu se inscrever para receber avisos.';
+ let r,t;try{r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:D.sub,dados:{teste:true}})});t=await r.text()}catch(e){return 'Erro 5: o app não falou com o Worker. Confira o link e se o código do worker.js foi publicado.'}
+ if(r.status==403)return 'Erro 6: o Worker recusou este site: '+location.origin;
+ if(r.status==400)return 'Erro 7: confira o segredo VAPID_KEY no Worker.';
+ if(!r.ok)return 'Erro 8: o serviço de push respondeu '+t+'. Confira a chave VAPID_KEY.';
+ return 'Enviado! A notificação deve aparecer agora. '+(D.outro.sub?'O endereço do seu amor já foi recebido.':'Falta o endereço do seu amor: abram o app nos dois ao mesmo tempo.')}
+$('bTeste').onclick=async()=>alert(await testa());
 // telas
 const abas={mapa:'Mapa',lugares:'Lugares',chat:'Conversa',notas:'Bilhetes',ajustes:'Ajustes'};
 function aba(n){localStorage.aba=n;for(const k in abas){$(k).hidden=k!=n;$('n_'+k).className=k==n?'on':''}if(n=='mapa')map.invalidateSize();fundo(n=='mapa');if(n=='chat')chat();ler()}
