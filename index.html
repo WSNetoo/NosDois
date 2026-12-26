@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+ <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nós Dois</title><meta name="theme-color" content="#14111c">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
@@ -187,7 +187,7 @@ function conecta(){if(!window.Peer)return;if(!peer||peer.destroyed)return inicia
  if(D.par&&peer.open&&!conn&&Date.now()-tentou>8000){tentou=Date.now();liga(peer.connect(D.par,{reliable:true}))}}
 conecta();setInterval(()=>{conecta();estado();desenha()},5000);addEventListener('online',conecta);
 function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});empurra(i);desenha();chat()}
-async function avisa(i){if(!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{tag:i.id,vibrate:[200,100,200],body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
+async function avisa(i){if(D.sub||!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{tag:i.id,vibrate:[200,100,200],body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
 // ícones
 const IC={x:'M6 6l12 12M18 6L6 18',um:'M5 12l5 5L19 7',dois:'M2 12l5 5 9-10M12 16l1 1 9-10',relogio:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',raio:'M13 2 4 14h7l-1 8 9-12h-7z',vel:'M4 18a9 9 0 1 1 16 0M12 14l4-5',bateria:'M3 7h15v10H3zM21 10v4M6 10v4M9 10v4',alvo:'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11v2M11 12h2',mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
 const icone=(e,n)=>e.insertAdjacentHTML('afterbegin',`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`);
