@@ -51,6 +51,8 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 .q{border-left:3px solid currentColor;background:#0002;border-radius:8px;padding:.3rem .5rem;margin-bottom:.3rem;font-size:.85rem;max-height:3.6rem;overflow:hidden;cursor:pointer}.q b{display:block;font-size:.75rem}
 #resp{display:flex;gap:.6rem;align-items:center;margin:.4rem .6rem 0}#resp .q{flex:1;margin:0;border-color:var(--a);background:var(--s)}
 .l.brilha .b{outline:2px solid var(--t)}
+.l .b.eu{background:color-mix(in srgb,var(--a) 32%,var(--bg));color:var(--t)}.tk{margin-left:.35rem;}.tk.lido{color:#34c3ff;font-weight:700}#dig{padding:0 1rem}
+.tk svg.i{width:1.1rem;height:1.1rem;vertical-align:middle}.tk{display:inline-block;margin-left:.3rem}.ponto{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#3ddc84;margin-right:.35rem}.ponto.fora{background:#ffb020}#pSt svg.i{width:1rem;height:1rem;vertical-align:-.2rem;margin:0 .15rem 0 0}.km svg.i{width:.95rem;height:.95rem;vertical-align:-.15rem;margin-right:.25rem;color:var(--a)}
 </style></head><body>
 <div id="inst"><img src="icon-192.png" alt=""><h1>Nós Dois</h1><p>O cantinho de vocês no celular.</p>
 <button class="p" id="bInst">Baixar o app</button><small id="dica"></small><button id="bWeb">Continuar no navegador</button></div>
@@ -60,7 +62,7 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 <main>
 <section id="mapa"><div id="map"></div><button id="bEu" data-i="alvo" aria-label="Ir para minha posição"></button><div class="row" style="padding:.6rem"><button id="bVer" data-i="coracao" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" data-i="pino" style="flex:1">Salvar lugar</button></div></section>
 <section id="lugares" hidden></section>
-<section id="chat" hidden><div id="msgs"></div><div id="resp" hidden><div></div><button type="button" id="bSemResp" aria-label="Cancelar resposta">✕</button></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
+<section id="chat" hidden><div id="msgs"></div><small id="dig" hidden>digitando…</small><div id="resp" hidden><div></div><button type="button" id="bSemResp" aria-label="Cancelar resposta" data-i="x"></button></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
 <section id="notas" hidden><textarea id="iNota" rows="3" placeholder="Escreva um bilhete pro seu amor"></textarea><button class="p" id="bNota">Deixar bilhete</button><div id="lNotas" style="display:contents"></div></section>
 <section id="ajustes" hidden>
 <h2>Casal</h2><div class="g">
@@ -106,7 +108,7 @@ let fio,rotulo,perto=false;
 function ligar(){const a=marcas.eu,b=marcas.amor;fio?.remove();rotulo?.remove();if(!a||!b)return;
  const p=a.getLatLng(),q=b.getLatLng(),d=map.distance(eu,D.outro.loc);
  if(!perto)fio=L.polyline([p,q],{color:D.cor,weight:3,dashArray:'6 8',interactive:false}).addTo(map);
- const txt=perto?'❤ Juntinhos':d<1000?Math.round(d)+' m':(d/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+ const txt=perto?'<svg class="i" viewBox="0 0 24 24"><path d="'+IC.coracao+'"/></svg>Juntinhos':d<1000?Math.round(d)+' m':(d/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
  rotulo=L.marker([(p.lat+q.lat)/2,(p.lng+q.lng)/2],{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:perto?'km junto':'km',html:'<span>'+txt+'</span>',iconSize:[0,0]})}).addTo(map)}
 function pin(quem,pos,img,nome,vel,nivel,carga,dx=0){let m=marcas[quem];
  if(!pos){if(m){m.remove();delete marcas[quem]}return}
@@ -128,7 +130,9 @@ function card(i){const c=el('div','','card'),d=el('div',i.txt),x=el('button','Ap
 function desenha(){
  const o=D.outro,on=conn&&conn.open&&Date.now()-visto<40000;
  $('pAv').src=foto(o.foto);$('pNome').textContent=o.nome||'Seu amor';
- $('pSt').textContent=(on?(o.ativo?'🟢 online':'🟡 em segundo plano'):visto||o.visto?'visto '+hora(visto||o.visto):'não conectado')+(o.bat!=null?` · 🔋${o.bat}%${o.carga?' ⚡':''}`:'');
+ $('pSt').textContent=(on&&Date.now()<digAte?'digitando…':on?(o.ativo?'online':'em segundo plano'):visto||o.visto?'visto '+hora(visto||o.visto):'não conectado');
+ if(on&&Date.now()>=digAte)$('pSt').prepend(el('span','',o.ativo?'ponto':'ponto fora'));
+ if(o.bat!=null){const b=el('span',o.bat+'%');icone(b,'bateria');if(o.carga)icone(b,'raio');$('pSt').append(' · ',b)}
  camada.clearLayers();perto=!!(eu&&o.loc)&&map.distance(eu,o.loc)<50;const meio=perto?[(eu[0]+o.loc[0])/2,(eu[1]+o.loc[1])/2]:null;
  pin('eu',meio||eu,D.foto,'Você',D.loc?vel:null,bat.level!=null?bat.level*100:null,bat.charging,perto?12:0);
  pin('amor',meio||o.loc,o.foto,(o.nome||'Seu amor')+(on?'':' (última posição)'),on?o.vel:null,o.bat,o.carga,perto?-12:0);ligar();
@@ -143,26 +147,32 @@ if(!D.marcado2){lista('nota').forEach(i=>i.visto=true);D.marcado2=true;save()}
 const novas=t=>lista(t).filter(i=>i.de!==D.id&&!i.visto);
 function selo(){for(const [aba_,t] of [['chat','msg'],['notas','nota']]){const b=$('n_'+aba_);if(!b)continue;const n=novas(t).length;let e=b.querySelector('.selo');
  if(!n){e?.remove();continue}if(!e){e=el('span','','selo');b.append(e)}e.textContent=n>99?'99+':n}}
-function ler(){if(!document.hidden&&$('inst').hidden){let m=false;for(const [aba_,t] of [['chat','msg'],['notas','nota']])if(!$(aba_).hidden)novas(t).forEach(i=>i.visto=m=true);if(m)save()}selo()}
+function ler(){if(!document.hidden&&$('inst').hidden){let m=false;for(const [aba_,t] of [['chat','msg'],['notas','nota']])if(!$(aba_).hidden)novas(t).forEach(i=>i.visto=m=true);if(m){save();recibos()}}selo()}
 let respondendo=null;
 function citacao(r){const q=el('div','','q');q.append(el('b',r.de===D.id?'Você':D.outro.nome||'Seu amor'),el('span',r.txt));q.onclick=()=>{const o=$('m_'+r.id);if(!o)return;o.scrollIntoView({block:'center',behavior:'smooth'});o.classList.add('brilha');setTimeout(()=>o.classList.remove('brilha'),1200)};return q}
 function responder(i){respondendo=i&&{id:i.id,de:i.de,txt:i.txt.slice(0,120)};$('resp').hidden=!i;if(i){$('resp').firstElementChild.replaceWith(citacao(respondendo));$('iMsg').focus()}}
 function arrasta(l,i){let x,y,dx=0;const solta=ok=>{l.style.transform='';if(ok&&dx>55){navigator.vibrate?.(30);responder(i)}x=null;dx=0};
  l.onpointerdown=e=>{x=e.clientX;y=e.clientY};l.onpointermove=e=>{if(x==null)return;const d=e.clientX-x;if(d>10&&d>Math.abs(e.clientY-y)){dx=d;l.style.transform=`translateX(${Math.min(d,80)}px)`}};
  l.onpointerup=()=>solta(true);l.onpointercancel=l.onpointerleave=()=>solta(false);l.ondblclick=()=>responder(i)}
+let digAte=0,digEnvio=0;
+const recibos=()=>envia({t:'ack',v:lista('msg').filter(i=>i.de!==D.id).map(i=>[i.id,!!i.visto])});
+function digitando(ms){digAte=Date.now()+ms;$('dig').hidden=!ms;desenha();clearTimeout(digitando.z);if(ms)digitando.z=setTimeout(()=>digitando(0),ms)}
+function sinal(i){const t=el('span','','tk'+(i.lido?' lido':''));icone(t,i.lido||i.entregue?'dois':navigator.onLine?'um':'relogio');t.title=i.lido?'Visto':i.entregue?'Entregue':navigator.onLine?'Enviada':'Sem internet';return t}
 function chat(){ler();const m=$('msgs');m.style.backgroundImage=D.papel?`url(${D.papel})`:'';
  m.replaceChildren(...lista('msg').map(i=>{const meu=i.de===D.id,l=el('div','','l'+(meu?' eu':'')),a=el('img','','av2'),b=el('div','','b'+(meu?' eu':''));l.id='m_'+i.id;a.src=foto(meu?D.foto:D.outro.foto);a.alt='';a.draggable=false;
-  if(i.resp)b.append(citacao(i.resp));b.append(el('span',i.txt),el('small',hora(i.q)));l.append(a,b);arrasta(l,i);return l}));m.scrollTop=m.scrollHeight}
+  if(i.resp)b.append(citacao(i.resp));const h=el('small',hora(i.q));if(meu)h.append(sinal(i));b.append(el('span',i.txt),h);l.append(a,b);arrasta(l,i);return l}));m.scrollTop=m.scrollHeight}
 // conexão direta entre os dois celulares
 const envia=o=>{if(conn&&conn.open)conn.send(o)};
 const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,vel,ativo:!document.hidden}});
 function liga(c){
  c.on('open',()=>{if(c.peer!==D.par){if(D.par||!confirm('Alguém com o código '+c.peer+' quer se conectar. É seu amor?'))return c.close();D.par=c.peer;save()}
-  conn=c;visto=Date.now();estado();envia({t:'foto',v:D.foto});envia({t:'itens',v:Object.values(D.itens)});desenha()});
+  conn=c;visto=Date.now();estado();envia({t:'foto',v:D.foto});envia({t:'itens',v:Object.values(D.itens)});recibos();desenha()});
  c.on('data',p=>{if(c.peer!==D.par)return;visto=D.outro.visto=Date.now();
+  if(p.t=='dig')digitando(3500);
+  if(p.t=='ack'){let m=false;for(const [id,lido] of p.v){const i=D.itens[id];if(i&&i.de===D.id&&(!i.entregue||(lido&&!i.lido))){i.entregue=true;if(lido)i.lido=true;m=true}}if(m)chat()}
   if(p.t=='st')Object.assign(D.outro,p.v);
   if(p.t=='foto'){D.outro.foto=p.v;chat()}
-  if(p.t=='itens'){let novo;for(const i of p.v){const a=D.itens[i.id];if(!a||i.apagado){if(!a&&!i.apagado&&i.de!==D.id)novo=i;D.itens[i.id]=i}}if(novo){avisa(novo);navigator.vibrate?.(200)}chat();ler()}
+  if(p.t=='itens'){var novo;for(const i of p.v){const a=D.itens[i.id];if(!a||i.apagado){if(!a&&!i.apagado&&i.de!==D.id)novo=i;D.itens[i.id]=i}}if(novo){avisa(novo);navigator.vibrate?.(200)}chat();ler();recibos();if(novo?.tipo=='msg')digitando(0)}
   save();desenha()});
  c.on('close',()=>{if(conn===c)conn=null;desenha()});
 }
@@ -175,7 +185,7 @@ conecta();setInterval(()=>{conecta();estado();desenha()},5000);addEventListener(
 function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});desenha();chat()}
 async function avisa(i){if(!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{tag:i.id,vibrate:[200,100,200],body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
 // ícones
-const IC={vel:'M4 18a9 9 0 1 1 16 0M12 14l4-5',bateria:'M3 7h15v10H3zM21 10v4M6 10v4M9 10v4',alvo:'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11v2M11 12h2',mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
+const IC={x:'M6 6l12 12M18 6L6 18',um:'M5 12l5 5L19 7',dois:'M2 12l5 5 9-10M12 16l1 1 9-10',relogio:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',raio:'M13 2 4 14h7l-1 8 9-12h-7z',vel:'M4 18a9 9 0 1 1 16 0M12 14l4-5',bateria:'M3 7h15v10H3zM21 10v4M6 10v4M9 10v4',alvo:'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11v2M11 12h2',mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
 const icone=(e,n)=>e.insertAdjacentHTML('afterbegin',`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`);
 document.querySelectorAll('[data-i]').forEach(e=>icone(e,e.dataset.i));
 // minha posição (só centraliza; o envio continua dependendo do compartilhamento)
@@ -186,6 +196,8 @@ const abas={mapa:'Mapa',lugares:'Lugares',chat:'Conversa',notas:'Bilhetes',ajust
 function aba(n){localStorage.aba=n;for(const k in abas){$(k).hidden=k!=n;$('n_'+k).className=k==n?'on':''}if(n=='mapa')map.invalidateSize();fundo(n=='mapa');if(n=='chat')chat();ler()}
 for(const k in abas){const b=el('button',abas[k]);b.id='n_'+k;icone(b,k);b.onclick=()=>aba(k);document.querySelector('nav').append(b)}
 $('fMsg').onsubmit=e=>{e.preventDefault();const v=$('iMsg').value.trim();if(window.Notification?.permission=='default')Notification.requestPermission();if(v){novo('msg',v,respondendo?{resp:respondendo}:{});responder(null);$('iMsg').value=''}};
+$('iMsg').oninput=()=>{if(Date.now()-digEnvio>2000){digEnvio=Date.now();envia({t:'dig'})}};
+addEventListener('online',()=>chat());addEventListener('offline',()=>chat());
 $('bSemResp').onclick=()=>responder(null);
 $('bNota').onclick=()=>{const v=$('iNota').value.trim();if(v){novo('nota',v);$('iNota').value=''}};
 $('bLugar').onclick=()=>{const c=map.getCenter(),n=prompt('Nome do lugar no centro do mapa:');if(n)novo('lugar',n,{pos:[c.lat,c.lng]})};
