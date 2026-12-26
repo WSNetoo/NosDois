@@ -1,5 +1,10 @@
 const C='nos-v2',ARQ=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ.map(a=>new Request(a,{cache:'reload'})))));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=C&&n!='nos-caixa'&&n!='nos-foto').map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||r.cache=='no-store'||new URL(r.url).origin!=location.origin)return;e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true})).then(v=>v||fetch(r)))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(w=>w[0]?w[0].focus():clients.openWindow('./')))});
+self.addEventListener('push',e=>e.waitUntil((async()=>{const {item,nome,cortado}=e.data.json();
+ if(!cortado)await(await caches.open('nos-caixa')).put('caixa/'+item.id,new Response(JSON.stringify(item)));
+ const abertas=await clients.matchAll({type:'window'});if(abertas.some(w=>w.visibilityState=='visible'))return;
+ const f=await(await caches.open('nos-foto')).match('foto-amor');
+ await self.registration.showNotification(nome||'Seu amor',{body:item.tipo=='nota'?'Bilhete: '+item.txt:item.txt,tag:item.id,icon:f?await f.text():'icon-192.png',badge:'selo.png',vibrate:[200,100,200]})})()));
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(w=>{if(!w[0])return clients.openWindow('./?aba=chat');w[0].postMessage('chat');return w[0].focus()}))});
