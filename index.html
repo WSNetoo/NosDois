@@ -40,13 +40,16 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:.25rem}
 .g>*+*{border-top:1px solid #ffffff12}.g svg.i{color:var(--a)}.g div.t{flex:1}.g input{flex:1;min-width:0;padding:.4rem 0;background:none}
 .g button.p{width:auto;flex:none;border-radius:12px;background:var(--a);padding:.5rem .9rem}.g button.m{width:auto;background:var(--bg);border-radius:12px;padding:.5rem .9rem}
 #cores{justify-content:space-between}
+#bEu{position:absolute;top:.8rem;right:.8rem;z-index:1000;width:3rem;height:3rem;padding:0;border-radius:50%;box-shadow:0 2px 10px #0008;color:var(--a)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--s);color:var(--t)}.leaflet-popup-content{margin:.8rem 1rem}.info{display:flex;align-items:center;gap:.6rem;margin-top:.4rem;white-space:nowrap}.info svg.i{color:var(--a)}
+.km span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--s);color:var(--t);border:1px solid var(--a);border-radius:99px;padding:.3rem .7rem;font-weight:700;font-size:.8rem}.km.junto span{transform:translate(-50%,-260%)}
 </style></head><body>
 <div id="inst"><img src="icon-192.png" alt=""><h1>Nós Dois</h1><p>O cantinho de vocês no celular.</p>
 <button class="p" id="bInst">Baixar o app</button><small id="dica"></small><button id="bWeb">Continuar no navegador</button></div>
 <button class="p" id="bAtual" hidden style="position:fixed;z-index:3000;left:1rem;right:1rem;bottom:calc(4rem + env(safe-area-inset-bottom))">Versão nova disponível. Atualizar</button>
 <header><img class="av" id="pAv" alt=""><div><b id="pNome">Seu amor</b><small id="pSt">não conectado</small></div></header>
 <main>
-<section id="mapa"><div id="map"></div><div class="row" style="padding:.6rem"><button id="bVer" data-i="coracao" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" data-i="pino" style="flex:1">Salvar lugar</button></div></section>
+<section id="mapa"><div id="map"></div><button id="bEu" data-i="alvo" aria-label="Ir para minha posição"></button><div class="row" style="padding:.6rem"><button id="bVer" data-i="coracao" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" data-i="pino" style="flex:1">Salvar lugar</button></div></section>
 <section id="lugares" hidden></section>
 <section id="chat" hidden><div id="msgs"></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
 <section id="notas" hidden><textarea id="iNota" rows="3" placeholder="Escreva um bilhete pro seu amor"></textarea><button class="p" id="bNota">Deixar bilhete</button><div id="lNotas" style="display:contents"></div></section>
@@ -80,7 +83,7 @@ let prompt_;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('inst').hidden=true;
 $('bInst').onclick=()=>prompt_?prompt_.prompt():$('dica').textContent=/iPhone|iPad/.test(navigator.userAgent)?'No Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'Abra o menu do navegador e toque em “Instalar app”.';
 addEventListener('appinstalled',()=>$('dica').textContent='Instalado! Abra pelo ícone.');
-const entrar=()=>{$('inst').hidden=true;map.invalidateSize()};$('bWeb').onclick=entrar;
+const entrar=()=>{$('inst').hidden=true;map.invalidateSize();acha()};$('bWeb').onclick=entrar;
 // mapa
 const map=L.map('map',{zoomControl:false}).setView([-14,-52],3);
 L.maplibreGL({style:'https://tiles.openfreemap.org/styles/dark',attribution:'OpenFreeMap © OpenMapTiles © OpenStreetMap'}).addTo(map);
@@ -89,13 +92,37 @@ const foto=s=>typeof s=='string'&&s.startsWith('data:image/')?s:'icon-192.png';
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt??'';if(cls)e.className=cls;return e};
 const lista=t=>Object.values(D.itens).filter(i=>i.tipo==t&&!i.apagado).sort((a,b)=>a.q-b.q);
 const hora=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-function pin(pos,img){const i=el('img');i.src=foto(img);L.marker(pos,{icon:L.icon({iconUrl:i.src,className:'pin',iconSize:[40,40]})}).addTo(camada)}
+const marcas={};
+let fio,rotulo,perto=false;
+function ligar(){const a=marcas.eu,b=marcas.amor;fio?.remove();rotulo?.remove();if(!a||!b)return;
+ const p=a.getLatLng(),q=b.getLatLng(),d=map.distance(eu,D.outro.loc);
+ if(!perto)fio=L.polyline([p,q],{color:D.cor,weight:3,dashArray:'6 8',interactive:false}).addTo(map);
+ const txt=perto?'❤ Juntinhos':d<1000?Math.round(d)+' m':(d/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+ rotulo=L.marker([(p.lat+q.lat)/2,(p.lng+q.lng)/2],{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:perto?'km junto':'km',html:'<span>'+txt+'</span>',iconSize:[0,0]})}).addTo(map)}
+function pin(quem,pos,img,nome,vel,nivel,carga,dx=0){let m=marcas[quem];
+ if(!pos){if(m){m.remove();delete marcas[quem]}return}
+ const icon=L.icon({iconUrl:foto(img),className:'pin',iconSize:[40,40],iconAnchor:[20+dx,20]}),chave=dx+img;
+ if(!m){m=marcas[quem]=L.marker(pos,{icon}).addTo(map).bindPopup('',{offset:[0,-16]});m.img=chave;m.alvo=String(pos);m.on('move',ligar)}
+ if(m.img!==chave){m.img=chave;m.setIcon(icon)}
+ if(m.alvo!==String(pos)){m.alvo=String(pos);const a=m.getLatLng(),t0=performance.now();
+  const f=t=>{if(m.alvo!==String(pos))return;const k=Math.max(0,Math.min(1,(t-t0)/1500));m.setLatLng([a.lat+(pos[0]-a.lat)*k,a.lng+(pos[1]-a.lng)*k]);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ const box=el('div');box.append(el('b',nome));
+ const linha=(n,t)=>{const d=el('div','','info');d.append(el('span',t));icone(d,n);box.append(d)};
+ linha('vel',vel==null?'Velocidade indisponível':Math.round(vel)+' km/h');
+ linha('bateria',nivel==null?'Bateria indisponível':Math.round(nivel)+'%'+(carga?', carregando':''));
+ m.setPopupContent(box)}
+let vel=null,ant;
+function medir(p){const pos=[p.coords.latitude,p.coords.longitude],t=p.timestamp;let v=p.coords.speed;
+ if(v==null&&ant&&t>ant.t){const d=map.distance(ant.pos,pos);v=d<Math.max(8,p.coords.accuracy/2)?0:d/((t-ant.t)/1000)}
+ if(!ant||t-ant.t>2000)ant={pos,t};vel=v==null?null:v*3.6;clearTimeout(medir.z);medir.z=setTimeout(()=>{vel=0;estado();desenha()},15000);return pos}
 function card(i){const c=el('div','','card'),d=el('div',i.txt),x=el('button','Apagar');d.append(el('small',(i.de==D.id?'Você, ':'Seu amor, ')+hora(i.q)));x.onclick=()=>{if(confirm('Apagar para os dois?')){i.apagado=true;i.txt='';save();envia({t:'itens',v:[i]});desenha()}};c.append(d,x);return c}
 function desenha(){
  const o=D.outro,on=conn&&conn.open&&Date.now()-visto<40000;
  $('pAv').src=foto(o.foto);$('pNome').textContent=o.nome||'Seu amor';
  $('pSt').textContent=(on?(o.ativo?'🟢 online':'🟡 em segundo plano'):visto||o.visto?'visto '+hora(visto||o.visto):'não conectado')+(o.bat!=null?` · 🔋${o.bat}%${o.carga?' ⚡':''}`:'');
- camada.clearLayers();if(eu)pin(eu,D.foto);if(o.loc)pin(o.loc,o.foto);
+ camada.clearLayers();perto=!!(eu&&o.loc)&&map.distance(eu,o.loc)<50;const meio=perto?[(eu[0]+o.loc[0])/2,(eu[1]+o.loc[1])/2]:null;
+ pin('eu',meio||eu,D.foto,'Você',D.loc?vel:null,bat.level!=null?bat.level*100:null,bat.charging,perto?12:0);
+ pin('amor',meio||o.loc,o.foto,(o.nome||'Seu amor')+(on?'':' (última posição)'),on?o.vel:null,o.bat,o.carga,perto?-12:0);ligar();
  lista('lugar').forEach(l=>L.circleMarker(l.pos,{color:D.cor}).bindTooltip(el('span',l.txt)).addTo(camada));
  $('lugares').replaceChildren(...lista('lugar').map(l=>{const c=card(l),v=el('button','Ver');v.onclick=()=>{aba('mapa');map.setView(l.pos,16)};c.append(v);return c}));
  if(!lista('lugar').length)$('lugares').append(el('p','Nenhum lugar ainda. Toque no mapa em “Salvar lugar”.'));
@@ -105,7 +132,7 @@ function desenha(){
 function chat(){const m=$('msgs');m.style.backgroundImage=D.papel?`url(${D.papel})`:'';m.replaceChildren(...lista('msg').map(i=>{const b=el('div',i.txt,'b'+(i.de==D.id?' eu':''));b.append(el('small',hora(i.q)));return b}));m.scrollTop=m.scrollHeight}
 // conexão direta entre os dois celulares
 const envia=o=>{if(conn&&conn.open)conn.send(o)};
-const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,ativo:!document.hidden}});
+const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,vel,ativo:!document.hidden}});
 function liga(c){
  c.on('open',()=>{if(c.peer!==D.par){if(D.par||!confirm('Alguém com o código '+c.peer+' quer se conectar. É seu amor?'))return c.close();D.par=c.peer;save()}
   conn=c;visto=Date.now();estado();envia({t:'foto',v:D.foto});envia({t:'itens',v:Object.values(D.itens)});desenha()});
@@ -121,9 +148,12 @@ if(window.Peer){peer=new Peer(D.id);peer.on('open',conecta);peer.on('connection'
 function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});desenha();chat()}
 async function avisa(i){if(!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
 // ícones
-const IC={mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
+const IC={vel:'M4 18a9 9 0 1 1 16 0M12 14l4-5',bateria:'M3 7h15v10H3zM21 10v4M6 10v4M9 10v4',alvo:'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11v2M11 12h2',mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
 const icone=(e,n)=>e.insertAdjacentHTML('afterbegin',`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`);
 document.querySelectorAll('[data-i]').forEach(e=>icone(e,e.dataset.i));
+// minha posição (só centraliza; o envio continua dependendo do compartilhamento)
+function acha(avisar){navigator.geolocation.getCurrentPosition(p=>{eu=[p.coords.latitude,p.coords.longitude];map.invalidateSize();map.setView(eu,16);desenha();estado()},()=>{if(avisar)alert('Não consegui achar você. Ligue o GPS e permita a localização.')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+$('bEu').onclick=()=>acha(true);
 // telas
 const abas={mapa:'Mapa',lugares:'Lugares',chat:'Conversa',notas:'Bilhetes',ajustes:'Ajustes'};
 function aba(n){for(const k in abas){$(k).hidden=k!=n;$('n_'+k).className=k==n?'on':''}if(n=='mapa')map.invalidateSize();if(n=='chat')chat()}
@@ -144,7 +174,7 @@ $('meu').textContent=D.id;$('bCopia').onclick=()=>navigator.clipboard.writeText(
 $('iCod').value=D.par;$('bPar').onclick=()=>{const v=$('iCod').value.trim().toLowerCase();if(v!==D.par){D.par=v;D.outro={};visto=0;conn?.close();conn=null}save();peer&&conecta();desenha()};
 $('iNome').value=D.nome;$('iNome').onchange=e=>{D.nome=e.target.value;save();estado()};
 $('bNotif').onclick=async()=>alert(window.Notification&&await Notification.requestPermission()=='granted'?'Notificações ativadas.':'Não foi possível. No iPhone, instale o app primeiro.');
-let gps;function local(){if(gps!=null)navigator.geolocation.clearWatch(gps);eu=null;if(D.loc)gps=navigator.geolocation.watchPosition(p=>{eu=[p.coords.latitude,p.coords.longitude];estado();desenha()},()=>{D.loc=false;save();desenha();alert('Permita o acesso à localização nas configurações.')},{enableHighAccuracy:true})}
+let gps;function local(){if(gps!=null)navigator.geolocation.clearWatch(gps);eu=null;if(D.loc)gps=navigator.geolocation.watchPosition(p=>{eu=medir(p);estado();desenha()},()=>{D.loc=false;save();desenha();alert('Permita o acesso à localização nas configurações.')},{enableHighAccuracy:true})}
 $('bLoc').onclick=()=>{D.loc=!D.loc;save();local();estado();desenha()};
 navigator.getBattery?.().then(b=>{bat=b;b.onlevelchange=b.onchargingchange=estado;estado()});
 document.addEventListener('visibilitychange',()=>{estado();if(!document.hidden&&peer)conecta()});
@@ -158,5 +188,5 @@ async function procura(){try{const c=await caches.open('nos-v2'),lidos=[];let mu
 $('bAtual').onclick=async()=>{const c=await caches.open('nos-v2');for(const [a,r] of novos)await c.put(a,r.clone());location.reload()};
 navigator.serviceWorker?.ready.then(procura);setInterval(procura,300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)procura()});
-tema();aba('mapa');local();desenha();
+tema();aba('mapa');local();desenha();if($('inst').hidden)acha();
 </script></body></html>
