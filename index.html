@@ -1,4 +1,4 @@
- <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nós Dois</title><meta name="theme-color" content="#14111c">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
@@ -53,6 +53,7 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 .l.brilha .b{outline:2px solid var(--t)}
 .l .b.eu{background:color-mix(in srgb,var(--a) 32%,var(--bg));color:var(--t)}.tk{margin-left:.35rem;}.tk.lido{color:#34c3ff;font-weight:700}#dig .b{color:var(--m);font-style:italic;flex-shrink:0}#dig{flex-shrink:0}#dig i{display:inline-block;animation:ponto 1.2s infinite}#dig i:nth-child(2){animation-delay:.2s}#dig i:nth-child(3){animation-delay:.4s}@keyframes ponto{0%,60%,100%{opacity:.2;transform:none}30%{opacity:1;transform:translateY(-4px)}}
 .tk svg.i{width:1.1rem;height:1.1rem;vertical-align:middle}.tk{display:inline-block;margin-left:.3rem}.ponto{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#3ddc84;margin-right:.35rem}.ponto.fora{background:#ffb020}#pSt svg.i{width:1rem;height:1rem;vertical-align:-.2rem;margin:0 .15rem 0 0}.km svg.i{width:.95rem;height:.95rem;vertical-align:-.15rem;margin-right:.25rem;color:var(--a)}
+#iMsg{flex:1;min-width:0;resize:none}
 </style></head><body>
 <div id="inst"><img src="icon-192.png" alt=""><h1>Nós Dois</h1><p>O cantinho de vocês no celular.</p>
 <button class="p" id="bInst">Baixar o app</button><small id="dica"></small><button id="bWeb">Continuar no navegador</button></div>
@@ -62,7 +63,7 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 <main>
 <section id="mapa"><div id="map"></div><button id="bEu" data-i="alvo" aria-label="Ir para minha posição"></button><div class="row" style="padding:.6rem"><button id="bVer" data-i="coracao" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" data-i="pino" style="flex:1">Salvar lugar</button></div></section>
 <section id="lugares" hidden></section>
-<section id="chat" hidden><div id="msgs"></div><div id="resp" hidden><div></div><button type="button" id="bSemResp" aria-label="Cancelar resposta" data-i="x"></button></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
+<section id="chat" hidden><div id="msgs"></div><div id="resp" hidden><div></div><button type="button" id="bSemResp" aria-label="Cancelar resposta" data-i="x"></button></div><form class="row" id="fMsg"><textarea id="iMsg" rows="1" placeholder="Mensagem" enterkeyhint="send"></textarea><button class="p">Enviar</button></form></section>
 <section id="notas" hidden><textarea id="iNota" rows="3" placeholder="Escreva um bilhete pro seu amor"></textarea><button class="p" id="bNota">Deixar bilhete</button><div id="lNotas" style="display:contents"></div></section>
 <section id="ajustes" hidden>
 <h2>Casal</h2><div class="g">
@@ -75,10 +76,9 @@ body{animation:surge .35s ease-out}@keyframes surge{from{opacity:0}}@media(prefe
 <div data-i="letra"><div class="t">Tamanho da letra</div><button class="m" id="menos">A−</button><button class="m" id="mais">A+</button></div>
 <label data-i="imagem">Escolher papel de parede<input type="file" accept="image/*" id="iPapel" class="arq"></label>
 <button id="bSemPapel" data-i="lixo">Remover papel de parede</button></div>
-<h2>Privacidade e avisos</h2><div class="g"><button id="bLoc" data-i="pino"><span id="tLoc"></span></button><button id="bNotif" data-i="sino">Ativar notificações</button><button id="bTeste" data-i="sino">Testar notificação</button></div>
+<h2>Privacidade</h2><div class="g"><button id="bLoc" data-i="pino"><span id="tLoc"></span></button></div>
 </section></main>
 <nav></nav>
-<script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
@@ -167,7 +167,7 @@ function chat(){ler();const m=$('msgs');m.style.backgroundImage=D.papel?`url(${D
   if(i.resp)b.append(citacao(i.resp));const h=el('small',hora(i.q));if(meu)h.append(sinal(i));b.append(el('span',i.txt),h);l.append(a,b);arrasta(l,i);return l}));bolha();m.scrollTop=m.scrollHeight}
 // conexão direta entre os dois celulares
 const envia=o=>{if(conn&&conn.open)conn.send(o)};
-const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,vel,ativo:!document.hidden,sub:D.sub||null}});
+const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,vel,ativo:!document.hidden}});
 function liga(c){
  c.on('open',()=>{if(c.peer!==D.par){if(D.par||!confirm('Alguém com o código '+c.peer+' quer se conectar. É seu amor?'))return c.close();D.par=c.peer;save()}
   conn=c;visto=Date.now();estado();envia({t:'foto',v:D.foto});envia({t:'itens',v:Object.values(D.itens)});recibos();desenha()});
@@ -175,8 +175,8 @@ function liga(c){
   if(p.t=='dig')digitando(3500);
   if(p.t=='ack'){let m=false;for(const [id,lido] of p.v){const i=D.itens[id];if(i&&i.de===D.id&&(!i.entregue||(lido&&!i.lido))){i.entregue=true;if(lido)i.lido=true;m=true}}if(m)chat()}
   if(p.t=='st')Object.assign(D.outro,p.v);
-  if(p.t=='foto'){D.outro.foto=p.v;guardaFoto();chat()}
-  if(p.t=='itens'){var novo;for(const i of p.v){const a=D.itens[i.id];if(!a||i.apagado){if(!a&&!i.apagado&&i.de!==D.id)novo=i;D.itens[i.id]=i}}if(novo){avisa(novo);navigator.vibrate?.(200)}chat();ler();recibos();if(novo?.tipo=='msg')digitando(0)}
+  if(p.t=='foto'){D.outro.foto=p.v;chat()}
+  if(p.t=='itens'){var novo;for(const i of p.v){const a=D.itens[i.id];if(!a||i.apagado){if(!a&&!i.apagado&&i.de!==D.id)novo=i;D.itens[i.id]=i}}if(novo)navigator.vibrate?.(200);chat();ler();recibos();if(novo?.tipo=='msg')digitando(0)}
   save();desenha()});
  c.on('close',()=>{if(conn===c)conn=null;desenha()});
 }
@@ -186,8 +186,7 @@ function conecta(){if(!window.Peer)return;if(!peer||peer.destroyed)return inicia
  if(conn&&Date.now()-visto>25000){const velha=conn;conn=null;velha.close()}
  if(D.par&&peer.open&&!conn&&Date.now()-tentou>8000){tentou=Date.now();liga(peer.connect(D.par,{reliable:true}))}}
 conecta();setInterval(()=>{conecta();estado();desenha()},5000);addEventListener('online',conecta);
-function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});empurra(i);desenha();chat()}
-async function avisa(i){if(D.sub||!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{tag:i.id,vibrate:[200,100,200],body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
+function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});desenha();chat()}
 // ícones
 const IC={x:'M6 6l12 12M18 6L6 18',um:'M5 12l5 5L19 7',dois:'M2 12l5 5 9-10M12 16l1 1 9-10',relogio:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',raio:'M13 2 4 14h7l-1 8 9-12h-7z',vel:'M4 18a9 9 0 1 1 16 0M12 14l4-5',bateria:'M3 7h15v10H3zM21 10v4M6 10v4M9 10v4',alvo:'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11v2M11 12h2',mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
 const icone=(e,n)=>e.insertAdjacentHTML('afterbegin',`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`);
@@ -195,26 +194,6 @@ document.querySelectorAll('[data-i]').forEach(e=>icone(e,e.dataset.i));
 // minha posição (só centraliza; o envio continua dependendo do compartilhamento)
 function acha(avisar){navigator.geolocation.getCurrentPosition(p=>{eu=[p.coords.latitude,p.coords.longitude];map.invalidateSize();map.setView(eu,16);desenha();estado()},()=>{if(avisar)alert('Não consegui achar você. Ligue o GPS e permita a localização.')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 $('bEu').onclick=()=>acha(true);
-// notificações com o app fechado
-const VAPID='BLiDlXx6r0hiXopHN-Ecr8yXOd2YtWLUR5nqDxItBxrZJEMXgpXjb-EzqiYsv81_71qdc5AN2AGvJWcLmBIZdNM';
-async function inscreve(){if(!window.PushManager||window.Notification?.permission!='granted')return false;try{const r=await navigator.serviceWorker.ready;
- const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
- D.sub=s.toJSON();save();estado();return true}catch(e){return false}}
-function empurra(i){if(typeof WORKER=='undefined'||!WORKER||!D.outro.sub||i.tipo=='lugar')return;const item={...i,txt:i.txt.slice(0,700)};if(item.resp)item.resp={...item.resp,txt:item.resp.txt.slice(0,80)};
- fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({sub:D.outro.sub,dados:{item,nome:D.nome,cortado:i.txt.length>700}})}).catch(()=>{})}
-async function guardaFoto(){if(D.outro.foto)(await caches.open('nos-foto')).put('foto-amor',new Response(D.outro.foto))}
-async function caixa(){const c=await caches.open('nos-caixa');let m=false;for(const k of await c.keys()){const i=await(await c.match(k)).json();if(!D.itens[i.id]){D.itens[i.id]=i;m=true}await c.delete(k)}if(m){save();chat();ler();desenha()}}
-async function testa(){
- if(typeof WORKER=='undefined'||!WORKER)return 'Erro 1: o config.js não foi carregado ou está sem o link.';
- if(!window.PushManager||!window.Notification)return 'Erro 2: este navegador não aceita push. No iPhone, abra pelo app instalado.';
- if(await Notification.requestPermission()!='granted')return 'Erro 3: notificações bloqueadas. Libere nas configurações do celular.';
- if(!await inscreve())return 'Erro 4: o celular não conseguiu se inscrever para receber avisos.';
- let r,t;try{r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:D.sub,dados:{teste:true}})});t=await r.text()}catch(e){return 'Erro 5: o app não falou com o Worker. Confira o link e se o código do worker.js foi publicado.'}
- if(r.status==403)return 'Erro 6: o Worker recusou este site: '+location.origin;
- if(r.status==400)return 'Erro 7: confira o segredo VAPID_KEY no Worker.';
- if(!r.ok)return 'Erro 8: o serviço de push respondeu '+t+'. Confira a chave VAPID_KEY.';
- return 'Enviado! A notificação deve aparecer agora. '+(D.outro.sub?'O endereço do seu amor já foi recebido.':'Falta o endereço do seu amor: abram o app nos dois ao mesmo tempo.')}
-$('bTeste').onclick=async()=>alert(await testa());
 // telas
 const abas={mapa:'Mapa',lugares:'Lugares',chat:'Conversa',notas:'Bilhetes',ajustes:'Ajustes'};
 function aba(n){localStorage.aba=n;for(const k in abas){$(k).hidden=k!=n;$('n_'+k).className=k==n?'on':''}if(n=='mapa')map.invalidateSize();fundo(n=='mapa');if(n=='chat')chat();ler()}
@@ -241,11 +220,10 @@ $('bSemPapel').onclick=()=>{D.papel='';save();chat()};
 $('meu').textContent=D.id;$('bCopia').onclick=()=>navigator.clipboard.writeText(D.id);
 $('iCod').value=D.par;$('bPar').onclick=()=>{const v=$('iCod').value.trim().toLowerCase();if(v!==D.par){D.par=v;D.outro={};visto=0;conn?.close();conn=null}save();peer&&conecta();desenha()};
 $('iNome').value=D.nome;$('iNome').onchange=e=>{D.nome=e.target.value;save();estado()};
-$('bNotif').onclick=async()=>{const ok=window.Notification&&await Notification.requestPermission()=='granted'&&await inscreve();alert(ok?'Notificações ativadas.':'Não foi possível. No iPhone, instale o app primeiro.')};
 let gps;function local(){if(gps!=null)navigator.geolocation.clearWatch(gps);eu=null;if(D.loc)gps=navigator.geolocation.watchPosition(p=>{eu=medir(p);estado();desenha()},()=>{D.loc=false;save();desenha();alert('Permita o acesso à localização nas configurações.')},{enableHighAccuracy:true})}
 $('bLoc').onclick=()=>{D.loc=!D.loc;save();local();estado();desenha()};
 navigator.getBattery?.().then(b=>{bat=b;b.onlevelchange=b.onchargingchange=estado;estado()});
-document.addEventListener('visibilitychange',()=>{estado();ler();if(!document.hidden){caixa();conecta()}});
+document.addEventListener('visibilitychange',()=>{estado();ler();if(!document.hidden){conecta()}});
 // atualização: compara o que está instalado com o que está no site
 const ARQ=['./','index.html','manifest.json','icon-192.png','icon-512.png'];let novos;
 async function procura(){try{const c=await caches.open('nos-v2'),lidos=[];let mudou=false;
@@ -258,7 +236,14 @@ navigator.serviceWorker?.ready.then(procura);setInterval(procura,300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)procura()});
 tema();aba(abas[localStorage.aba]?localStorage.aba:'mapa');local();desenha();if($('inst').hidden)acha();
 if(Date.now()-localStorage.volta<300000){entrar();aba('ajustes');aviso('O app reiniciou ao abrir as fotos. Tente de novo pela Galeria.')}delete localStorage.volta;
-inscreve();guardaFoto();caixa();
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data=='chat'){caixa();aba('chat')}});
-if(location.search=='?aba=chat'){entrar();aba('chat');history.replaceState(null,'','./')}
+// remove a inscrição de notificações antiga
+delete D.sub;delete D.outro.sub;save();
+navigator.serviceWorker?.ready.then(r=>r.pushManager?.getSubscription()).then(a=>a?.unsubscribe());
+// teclado: campo de mensagem sem a barra de preenchimento e sem o menu de baixo
+let alto=innerHeight;const vv=window.visualViewport||window;
+const teclado=()=>{const h=vv.height||innerHeight;alto=Math.max(alto,h);document.querySelector('nav').hidden=alto-h>150&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)};
+vv.addEventListener('resize',()=>{teclado();if(!$('chat').hidden)$('msgs').scrollTop=$('msgs').scrollHeight});
+addEventListener('orientationchange',()=>alto=0);
+$('iMsg').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('fMsg').requestSubmit()}};
+$('fMsg').querySelector('button').onpointerdown=e=>e.preventDefault();
 </script></body></html>
