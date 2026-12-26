@@ -3,6 +3,7 @@
 <title>Nós Dois</title><meta name="theme-color" content="#14111c">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
 <style>
 :root{--a:#ff5c8a;--bg:#14111c;--s:#201c2b;--t:#f4f1f8;--m:#9d96ad;font-size:16px}
 *{box-sizing:border-box;margin:0}
@@ -17,7 +18,6 @@ header div{flex:1}small{color:var(--m);display:block;font-size:.8rem}
 main{flex:1;min-height:0;position:relative}
 section{position:absolute;inset:0;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
 #mapa{padding:0}#map{flex:1;background:var(--s)}
-.leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.5)}
 .pin{width:40px!important;height:40px!important;border-radius:50%;border:3px solid var(--a);object-fit:cover;background:var(--s)}
 .card{background:var(--s);border-radius:18px;padding:.9rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;display:flex;gap:.5rem;align-items:center}
 .card div{flex:1}
@@ -30,27 +30,43 @@ nav button.on{color:var(--a);font-weight:700}
 #inst{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1rem;padding:2rem}
 #inst img{width:7rem;border-radius:28px}
 .dot{width:36px;height:36px;border-radius:50%}
+.maplibregl-canvas{outline:0}.leaflet-container .leaflet-control-attribution{background:#14111ccc;color:var(--m);font-size:10px}.leaflet-control-attribution a{color:var(--m)}
+svg.i{width:1.35rem;height:1.35rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+#mapa button{display:flex;justify-content:center;align-items:center;gap:.5rem}
+#ajustes h2{font-size:.9rem;color:var(--m);margin:.6rem .3rem 0}
+.g{background:var(--s);border-radius:20px;flex-shrink:0;overflow:hidden}
+.g>*{display:flex;align-items:center;gap:.8rem;width:100%;min-height:3.6rem;padding:.6rem 1rem;text-align:left;border-radius:0;background:none}
+.g>*+*{border-top:1px solid #ffffff12}.g svg.i{color:var(--a)}.g div.t{flex:1}.g input{flex:1;min-width:0;padding:.4rem 0;background:none}
+.g button.p{width:auto;flex:none;border-radius:12px;background:var(--a);padding:.5rem .9rem}.g button.m{width:auto;background:var(--bg);border-radius:12px;padding:.5rem .9rem}
+#cores{justify-content:space-between}
 </style></head><body>
 <div id="inst"><img src="icon-192.png" alt=""><h1>Nós Dois</h1><p>O cantinho de vocês no celular.</p>
 <button class="p" id="bInst">Baixar o app</button><small id="dica"></small><button id="bWeb">Continuar no navegador</button></div>
 <button class="p" id="bAtual" hidden style="position:fixed;z-index:3000;left:1rem;right:1rem;bottom:calc(4rem + env(safe-area-inset-bottom))">Versão nova disponível. Atualizar</button>
 <header><img class="av" id="pAv" alt=""><div><b id="pNome">Seu amor</b><small id="pSt">não conectado</small></div></header>
 <main>
-<section id="mapa"><div id="map"></div><div class="row" style="padding:.6rem"><button id="bVer" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" style="flex:1">Salvar lugar</button></div></section>
+<section id="mapa"><div id="map"></div><div class="row" style="padding:.6rem"><button id="bVer" data-i="coracao" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" data-i="pino" style="flex:1">Salvar lugar</button></div></section>
 <section id="lugares" hidden></section>
 <section id="chat" hidden><div id="msgs"></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
 <section id="notas" hidden><textarea id="iNota" rows="3" placeholder="Escreva um bilhete pro seu amor"></textarea><button class="p" id="bNota">Deixar bilhete</button><div id="lNotas" style="display:contents"></div></section>
 <section id="ajustes" hidden>
-<b>Conectar o casal</b><div class="card"><div>Seu código<br><b id="meu"></b></div><button id="bCopia">Copiar</button></div>
-<div class="row"><input id="iCod" placeholder="Código do seu amor"><button class="p" id="bPar">Conectar</button></div>
-<b>Seu perfil</b><input id="iNome" placeholder="Seu nome"><label>Foto de perfil <input type="file" accept="image/*" id="iFoto"></label>
-<b>Cor do app</b><div class="row" id="cores"></div>
-<b>Tamanho da letra</b><div class="row"><button id="menos">A−</button><button id="mais">A+</button></div>
-<b>Papel de parede da conversa</b><input type="file" accept="image/*" id="iPapel"><button id="bSemPapel">Remover papel de parede</button>
-<b>Privacidade e avisos</b><button id="bLoc"></button><button id="bNotif">Ativar notificações</button>
+<h2>Casal</h2><div class="g">
+<div data-i="chave"><div class="t">Seu código<small id="meu"></small></div><button class="m" id="bCopia">Copiar</button></div>
+<div data-i="coracao"><input id="iCod" placeholder="Código do seu amor"><button class="p" id="bPar">Conectar</button></div></div>
+<h2>Perfil</h2><div class="g">
+<div data-i="pessoa"><input id="iNome" placeholder="Seu nome"></div>
+<label data-i="camera">Trocar foto de perfil<input type="file" accept="image/*" id="iFoto" hidden></label></div>
+<h2>Aparência</h2><div class="g"><div id="cores"></div>
+<div data-i="letra"><div class="t">Tamanho da letra</div><button class="m" id="menos">A−</button><button class="m" id="mais">A+</button></div>
+<label data-i="imagem">Escolher papel de parede<input type="file" accept="image/*" id="iPapel" hidden></label>
+<button id="bSemPapel" data-i="lixo">Remover papel de parede</button></div>
+<h2>Privacidade e avisos</h2><div class="g"><button id="bLoc" data-i="pino"><span id="tLoc"></span></button><button id="bNotif" data-i="sino">Ativar notificações</button></div>
 </section></main>
 <nav></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>(n%36).toString(36)).join('');
@@ -67,7 +83,7 @@ addEventListener('appinstalled',()=>$('dica').textContent='Instalado! Abra pelo 
 const entrar=()=>{$('inst').hidden=true;map.invalidateSize()};$('bWeb').onclick=entrar;
 // mapa
 const map=L.map('map',{zoomControl:false}).setView([-14,-52],3);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+L.maplibreGL({style:'https://tiles.openfreemap.org/styles/dark',attribution:'OpenFreeMap © OpenMapTiles © OpenStreetMap'}).addTo(map);
 const camada=L.layerGroup().addTo(map);let eu,bat={},conn,peer,visto=0;
 const foto=s=>typeof s=='string'&&s.startsWith('data:image/')?s:'icon-192.png';
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt??'';if(cls)e.className=cls;return e};
@@ -84,7 +100,7 @@ function desenha(){
  $('lugares').replaceChildren(...lista('lugar').map(l=>{const c=card(l),v=el('button','Ver');v.onclick=()=>{aba('mapa');map.setView(l.pos,16)};c.append(v);return c}));
  if(!lista('lugar').length)$('lugares').append(el('p','Nenhum lugar ainda. Toque no mapa em “Salvar lugar”.'));
  $('lNotas').replaceChildren(...lista('nota').reverse().map(card));
- $('bLoc').textContent=D.loc?'Parar de compartilhar minha localização':'Compartilhar minha localização';
+ $('tLoc').textContent=D.loc?'Parar de compartilhar minha localização':'Compartilhar minha localização';
 }
 function chat(){const m=$('msgs');m.style.backgroundImage=D.papel?`url(${D.papel})`:'';m.replaceChildren(...lista('msg').map(i=>{const b=el('div',i.txt,'b'+(i.de==D.id?' eu':''));b.append(el('small',hora(i.q)));return b}));m.scrollTop=m.scrollHeight}
 // conexão direta entre os dois celulares
@@ -104,10 +120,14 @@ function conecta(){if(peer.disconnected)peer.reconnect();else if(D.par&&peer.ope
 if(window.Peer){peer=new Peer(D.id);peer.on('open',conecta);peer.on('connection',liga);peer.on('error',()=>{});setInterval(()=>{conecta();estado();desenha()},10000)}
 function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});desenha();chat()}
 async function avisa(i){if(!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
+// ícones
+const IC={mapa:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',pino:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4M10 10h4',lugares:'M6 3h12v18l-6-4-6 4z',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z',notas:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6',ajustes:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',coracao:'M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z',chave:'M14 10a5 5 0 1 0-4 4l1-1h2v-2h2zM7 8h.01',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',letra:'M4 7V5h16v2M12 5v14M9 19h6',imagem:'M3 5h18v14H3zM3 17l5-5 5 5 3-3 5 4M15 9h.01',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sino:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'};
+const icone=(e,n)=>e.insertAdjacentHTML('afterbegin',`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`);
+document.querySelectorAll('[data-i]').forEach(e=>icone(e,e.dataset.i));
 // telas
 const abas={mapa:'Mapa',lugares:'Lugares',chat:'Conversa',notas:'Bilhetes',ajustes:'Ajustes'};
 function aba(n){for(const k in abas){$(k).hidden=k!=n;$('n_'+k).className=k==n?'on':''}if(n=='mapa')map.invalidateSize();if(n=='chat')chat()}
-for(const k in abas){const b=el('button',abas[k]);b.id='n_'+k;b.onclick=()=>aba(k);document.querySelector('nav').append(b)}
+for(const k in abas){const b=el('button',abas[k]);b.id='n_'+k;icone(b,k);b.onclick=()=>aba(k);document.querySelector('nav').append(b)}
 $('fMsg').onsubmit=e=>{e.preventDefault();const v=$('iMsg').value.trim();if(v){novo('msg',v);$('iMsg').value=''}};
 $('bNota').onclick=()=>{const v=$('iNota').value.trim();if(v){novo('nota',v);$('iNota').value=''}};
 $('bLugar').onclick=()=>{const c=map.getCenter(),n=prompt('Nome do lugar no centro do mapa:');if(n)novo('lugar',n,{pos:[c.lat,c.lng]})};
