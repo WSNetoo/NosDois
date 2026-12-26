@@ -1,0 +1,142 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nós Dois</title><meta name="theme-color" content="#14111c">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--a:#ff5c8a;--bg:#14111c;--s:#201c2b;--t:#f4f1f8;--m:#9d96ad;font-size:16px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--t);font:1rem system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit;border:0;border-radius:14px;padding:.75rem 1rem;background:var(--s)}
+button{cursor:pointer}.p{background:var(--a);color:#14111c;font-weight:700}
+[hidden]{display:none!important}
+header{display:flex;gap:.6rem;align-items:center;padding:.7rem 1rem}
+header div{flex:1}small{color:var(--m);display:block;font-size:.8rem}
+.av{width:2.8rem;height:2.8rem;border-radius:50%;object-fit:cover;background:var(--s);border:2px solid var(--a)}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+#mapa{padding:0}#map{flex:1;background:var(--s)}
+.leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.5)}
+.pin{width:40px!important;height:40px!important;border-radius:50%;border:3px solid var(--a);object-fit:cover;background:var(--s)}
+.card{background:var(--s);border-radius:18px;padding:.9rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;display:flex;gap:.5rem;align-items:center}
+.card div{flex:1}
+#chat{padding:0;gap:0}#msgs{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.4rem;background:center/cover}
+.b{max-width:80%;padding:.55rem .8rem;border-radius:18px;background:var(--s);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.eu{align-self:flex-end;background:var(--a);color:#14111c}.b small{color:inherit;opacity:.6;font-size:.65rem;text-align:right}
+.row{display:flex;gap:.5rem}.row input{flex:1;min-width:0}#chat .row{padding:.6rem}
+nav{display:flex}nav button{flex:1;background:none;border-radius:0;color:var(--m);font-size:.8rem;padding:.8rem 0}
+nav button.on{color:var(--a);font-weight:700}
+#inst{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1rem;padding:2rem}
+#inst img{width:7rem;border-radius:28px}
+.dot{width:36px;height:36px;border-radius:50%}
+</style></head><body>
+<div id="inst"><img src="icon-192.png" alt=""><h1>Nós Dois</h1><p>O cantinho de vocês no celular.</p>
+<button class="p" id="bInst">Baixar o app</button><small id="dica"></small><button id="bWeb">Continuar no navegador</button></div>
+<button class="p" id="bAtual" hidden style="position:fixed;z-index:3000;left:1rem;right:1rem;bottom:calc(4rem + env(safe-area-inset-bottom))">Versão nova disponível. Atualizar</button>
+<header><img class="av" id="pAv" alt=""><div><b id="pNome">Seu amor</b><small id="pSt">não conectado</small></div></header>
+<main>
+<section id="mapa"><div id="map"></div><div class="row" style="padding:.6rem"><button id="bVer" style="flex:1">Ver meu amor</button><button class="p" id="bLugar" style="flex:1">Salvar lugar</button></div></section>
+<section id="lugares" hidden></section>
+<section id="chat" hidden><div id="msgs"></div><form class="row" id="fMsg"><input id="iMsg" placeholder="Mensagem" autocomplete="off"><button class="p">Enviar</button></form></section>
+<section id="notas" hidden><textarea id="iNota" rows="3" placeholder="Escreva um bilhete pro seu amor"></textarea><button class="p" id="bNota">Deixar bilhete</button><div id="lNotas" style="display:contents"></div></section>
+<section id="ajustes" hidden>
+<b>Conectar o casal</b><div class="card"><div>Seu código<br><b id="meu"></b></div><button id="bCopia">Copiar</button></div>
+<div class="row"><input id="iCod" placeholder="Código do seu amor"><button class="p" id="bPar">Conectar</button></div>
+<b>Seu perfil</b><input id="iNome" placeholder="Seu nome"><label>Foto de perfil <input type="file" accept="image/*" id="iFoto"></label>
+<b>Cor do app</b><div class="row" id="cores"></div>
+<b>Tamanho da letra</b><div class="row"><button id="menos">A−</button><button id="mais">A+</button></div>
+<b>Papel de parede da conversa</b><input type="file" accept="image/*" id="iPapel"><button id="bSemPapel">Remover papel de parede</button>
+<b>Privacidade e avisos</b><button id="bLoc"></button><button id="bNotif">Ativar notificações</button>
+</section></main>
+<nav></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>(n%36).toString(36)).join('');
+let D={id:rid(),par:'',nome:'',foto:'',cor:'#ff5c8a',fonte:16,papel:'',loc:false,itens:{},outro:{}};
+try{Object.assign(D,JSON.parse(localStorage.nos||'{}'))}catch(e){}
+const save=()=>{try{localStorage.nos=JSON.stringify(D)}catch(e){alert('Sem espaço no aparelho. Use uma imagem menor.')}};
+save();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+// instalação
+let prompt_;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('inst').hidden=true;
+$('bInst').onclick=()=>prompt_?prompt_.prompt():$('dica').textContent=/iPhone|iPad/.test(navigator.userAgent)?'No Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'Abra o menu do navegador e toque em “Instalar app”.';
+addEventListener('appinstalled',()=>$('dica').textContent='Instalado! Abra pelo ícone.');
+const entrar=()=>{$('inst').hidden=true;map.invalidateSize()};$('bWeb').onclick=entrar;
+// mapa
+const map=L.map('map',{zoomControl:false}).setView([-14,-52],3);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+const camada=L.layerGroup().addTo(map);let eu,bat={},conn,peer,visto=0;
+const foto=s=>typeof s=='string'&&s.startsWith('data:image/')?s:'icon-192.png';
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt??'';if(cls)e.className=cls;return e};
+const lista=t=>Object.values(D.itens).filter(i=>i.tipo==t&&!i.apagado).sort((a,b)=>a.q-b.q);
+const hora=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function pin(pos,img){const i=el('img');i.src=foto(img);L.marker(pos,{icon:L.icon({iconUrl:i.src,className:'pin',iconSize:[40,40]})}).addTo(camada)}
+function card(i){const c=el('div','','card'),d=el('div',i.txt),x=el('button','Apagar');d.append(el('small',(i.de==D.id?'Você, ':'Seu amor, ')+hora(i.q)));x.onclick=()=>{if(confirm('Apagar para os dois?')){i.apagado=true;i.txt='';save();envia({t:'itens',v:[i]});desenha()}};c.append(d,x);return c}
+function desenha(){
+ const o=D.outro,on=conn&&conn.open&&Date.now()-visto<40000;
+ $('pAv').src=foto(o.foto);$('pNome').textContent=o.nome||'Seu amor';
+ $('pSt').textContent=(on?(o.ativo?'🟢 online':'🟡 em segundo plano'):visto||o.visto?'visto '+hora(visto||o.visto):'não conectado')+(o.bat!=null?` · 🔋${o.bat}%${o.carga?' ⚡':''}`:'');
+ camada.clearLayers();if(eu)pin(eu,D.foto);if(o.loc)pin(o.loc,o.foto);
+ lista('lugar').forEach(l=>L.circleMarker(l.pos,{color:D.cor}).bindTooltip(el('span',l.txt)).addTo(camada));
+ $('lugares').replaceChildren(...lista('lugar').map(l=>{const c=card(l),v=el('button','Ver');v.onclick=()=>{aba('mapa');map.setView(l.pos,16)};c.append(v);return c}));
+ if(!lista('lugar').length)$('lugares').append(el('p','Nenhum lugar ainda. Toque no mapa em “Salvar lugar”.'));
+ $('lNotas').replaceChildren(...lista('nota').reverse().map(card));
+ $('bLoc').textContent=D.loc?'Parar de compartilhar minha localização':'Compartilhar minha localização';
+}
+function chat(){const m=$('msgs');m.style.backgroundImage=D.papel?`url(${D.papel})`:'';m.replaceChildren(...lista('msg').map(i=>{const b=el('div',i.txt,'b'+(i.de==D.id?' eu':''));b.append(el('small',hora(i.q)));return b}));m.scrollTop=m.scrollHeight}
+// conexão direta entre os dois celulares
+const envia=o=>{if(conn&&conn.open)conn.send(o)};
+const estado=()=>envia({t:'st',v:{nome:D.nome,bat:bat.level!=null?Math.round(bat.level*100):null,carga:bat.charging,loc:D.loc?eu||null:null,ativo:!document.hidden}});
+function liga(c){
+ c.on('open',()=>{if(c.peer!==D.par){if(D.par||!confirm('Alguém com o código '+c.peer+' quer se conectar. É seu amor?'))return c.close();D.par=c.peer;save()}
+  conn=c;visto=Date.now();estado();envia({t:'foto',v:D.foto});envia({t:'itens',v:Object.values(D.itens)});desenha()});
+ c.on('data',p=>{if(c.peer!==D.par)return;visto=D.outro.visto=Date.now();
+  if(p.t=='st')Object.assign(D.outro,p.v);
+  if(p.t=='foto')D.outro.foto=p.v;
+  if(p.t=='itens'){let novo;for(const i of p.v){const a=D.itens[i.id];if(!a||i.apagado){if(!a&&!i.apagado&&i.de!==D.id)novo=i;D.itens[i.id]=i}}if(novo)avisa(novo);chat()}
+  save();desenha()});
+ c.on('close',()=>{if(conn===c)conn=null;desenha()});
+}
+function conecta(){if(peer.disconnected)peer.reconnect();else if(D.par&&peer.open&&!(conn&&conn.open))liga(peer.connect(D.par,{reliable:true}))}
+if(window.Peer){peer=new Peer(D.id);peer.on('open',conecta);peer.on('connection',liga);peer.on('error',()=>{});setInterval(()=>{conecta();estado();desenha()},10000)}
+function novo(tipo,txt,extra){const i={id:rid(),tipo,txt,de:D.id,q:Date.now(),...extra};D.itens[i.id]=i;save();envia({t:'itens',v:[i]});desenha();chat()}
+async function avisa(i){if(!document.hidden||window.Notification?.permission!='granted')return;const r=await navigator.serviceWorker.ready;r.showNotification(D.outro.nome||'Seu amor',{body:i.tipo=='msg'?i.txt:i.tipo=='nota'?'Deixou um bilhete':'Salvou um lugar',icon:'icon-192.png'})}
+// telas
+const abas={mapa:'Mapa',lugares:'Lugares',chat:'Conversa',notas:'Bilhetes',ajustes:'Ajustes'};
+function aba(n){for(const k in abas){$(k).hidden=k!=n;$('n_'+k).className=k==n?'on':''}if(n=='mapa')map.invalidateSize();if(n=='chat')chat()}
+for(const k in abas){const b=el('button',abas[k]);b.id='n_'+k;b.onclick=()=>aba(k);document.querySelector('nav').append(b)}
+$('fMsg').onsubmit=e=>{e.preventDefault();const v=$('iMsg').value.trim();if(v){novo('msg',v);$('iMsg').value=''}};
+$('bNota').onclick=()=>{const v=$('iNota').value.trim();if(v){novo('nota',v);$('iNota').value=''}};
+$('bLugar').onclick=()=>{const c=map.getCenter(),n=prompt('Nome do lugar no centro do mapa:');if(n)novo('lugar',n,{pos:[c.lat,c.lng]})};
+$('bVer').onclick=()=>D.outro.loc?map.setView(D.outro.loc,16):alert('Ainda não recebi a localização do seu amor.');
+// ajustes
+function tema(){const s=document.documentElement.style;s.setProperty('--a',D.cor);s.fontSize=D.fonte+'px'}
+['#ff5c8a','#5ea8ff','#ff6257','#b18cff','#4fd6a0','#ffb347'].forEach(c=>{const b=el('button','','dot');b.style.background=c;b.ariaLabel='Cor '+c;b.onclick=()=>{D.cor=c;save();tema();desenha()};$('cores').append(b)});
+const fonte=n=>{D.fonte=Math.min(22,Math.max(13,D.fonte+n));save();tema()};$('menos').onclick=()=>fonte(-1);$('mais').onclick=()=>fonte(1);
+async function reduz(f,max){const im=await createImageBitmap(f),k=Math.min(1,max/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)}
+$('iFoto').onchange=async e=>{D.foto=await reduz(e.target.files[0],256);save();envia({t:'foto',v:D.foto});desenha()};
+$('iPapel').onchange=async e=>{D.papel=await reduz(e.target.files[0],1000);save();chat()};
+$('bSemPapel').onclick=()=>{D.papel='';save();chat()};
+$('meu').textContent=D.id;$('bCopia').onclick=()=>navigator.clipboard.writeText(D.id);
+$('iCod').value=D.par;$('bPar').onclick=()=>{const v=$('iCod').value.trim().toLowerCase();if(v!==D.par){D.par=v;D.outro={};visto=0;conn?.close();conn=null}save();peer&&conecta();desenha()};
+$('iNome').value=D.nome;$('iNome').onchange=e=>{D.nome=e.target.value;save();estado()};
+$('bNotif').onclick=async()=>alert(window.Notification&&await Notification.requestPermission()=='granted'?'Notificações ativadas.':'Não foi possível. No iPhone, instale o app primeiro.');
+let gps;function local(){if(gps!=null)navigator.geolocation.clearWatch(gps);eu=null;if(D.loc)gps=navigator.geolocation.watchPosition(p=>{eu=[p.coords.latitude,p.coords.longitude];estado();desenha()},()=>{D.loc=false;save();desenha();alert('Permita o acesso à localização nas configurações.')},{enableHighAccuracy:true})}
+$('bLoc').onclick=()=>{D.loc=!D.loc;save();local();estado();desenha()};
+navigator.getBattery?.().then(b=>{bat=b;b.onlevelchange=b.onchargingchange=estado;estado()});
+document.addEventListener('visibilitychange',()=>{estado();if(!document.hidden&&peer)conecta()});
+// atualização: compara o que está instalado com o que está no site
+const ARQ=['./','index.html','manifest.json','icon-192.png','icon-512.png'];let novos;
+async function procura(){try{const c=await caches.open('nos-v2'),lidos=[];let mudou=false;
+ for(const a of ARQ){const r=await fetch(a+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await c.match(a);
+  if(v){const [x,y]=await Promise.all([v.arrayBuffer(),r.clone().arrayBuffer()]);if(String(new Uint8Array(x))!==String(new Uint8Array(y)))mudou=true}
+  lidos.push([a,r])}
+ if(mudou){novos=lidos;$('bAtual').hidden=false}}catch(e){}}
+$('bAtual').onclick=async()=>{const c=await caches.open('nos-v2');for(const [a,r] of novos)await c.put(a,r.clone());location.reload()};
+navigator.serviceWorker?.ready.then(procura);setInterval(procura,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)procura()});
+tema();aba('mapa');local();desenha();
+</script></body></html>
